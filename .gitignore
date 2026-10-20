@@ -1,0 +1,13 @@
+# secrets and account access
+.env
+*.session
+*.session-journal
+# collected evidence never goes into git
+cases/
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# real target lists stay local
+links_kyiv.txt

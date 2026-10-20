@@ -1,0 +1,10 @@
+[project]
+name = "tg-evidence-collector"
+version = "0.1.0"
+description = "Collect evidence from public Telegram posts with a chain of custody"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["telethon>=1.36,<2", "python-dotenv>=1.0", "requests>=2.31"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
