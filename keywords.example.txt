@@ -1,0 +1,12 @@
+# One keyword or word stem per line. A stem matches every form: "деснян" finds Деснянський, Деснянському, ...
+# Matching ignores case, and ё = е. Several words on one line must appear together.
+деснян
+троєщин
+вибух
+приліт
+прилет
+удар
+пожеж
+бпла
+дрон
+шахед

@@ -1,0 +1,10 @@
+# One public channel per line: @name, name or https://t.me/name. Lines starting with # are ignored.
+# Official
+vitaliy_klitschko
+dsns_telegram
+# City media
+kyivoperat
+kyivtv
+# District and city channels often post first footage
+kyiv_hey
+kievreal1

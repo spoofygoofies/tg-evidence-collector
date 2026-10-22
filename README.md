@@ -4,6 +4,8 @@ Collects evidence from **public Telegram posts** with a chain of custody: origin
 
 Built for open-source investigations where footage is posted on Telegram and may be edited or deleted later.
 
+Two steps: **search** a list of channels for posts about an event, review the candidates by hand, then **collect** the ones you keep.
+
 ## What it does
 
 For every link in a list (`https://t.me/<channel>/<id>`):
@@ -28,7 +30,28 @@ cp .env.example .env             # Windows: copy .env.example .env
 
 Get an API ID and hash at https://my.telegram.org → *API development tools* (use a separate research account), and put them in `.env`.
 
-## Use
+## Search: find the posts first
+
+```bash
+python -m tgcollect search --case kyiv-2026-10-07 --channels channels.txt --keywords keywords.txt --since 2026-10-07 --until 2026-10-08 --media-only
+```
+
+- `channels.txt`: one public channel per line (`@name`, `name` or `https://t.me/name`). See `channels.example.txt`.
+- `keywords.txt`: one keyword or word stem per line. A stem matches every form of a word: `деснян` finds *Деснянський*, *Деснянському*. Case is ignored and ё counts as е. See `keywords.example.txt`.
+- `--since` / `--until`: the window in UTC. A bare date as `--until` includes that whole day.
+- `--media-only`: skip posts without a photo, video or file. `--limit`: messages read per channel (default 3000); the tool says when a window was not fully scanned.
+
+The search reads posts but downloads nothing. It writes `cases/<case>/candidates_<time>.csv`, one row per post (an album is one row), with the channel, link, time, media, views, whether it is a forward, which keywords matched and the post text. Every search is logged in `cases/<case>/search_log.jsonl`: channels, keywords, window and counts per channel, so the method can be reported.
+
+**Review:** open the CSV in Excel, put `1` (or any mark) in the `keep` column for the posts you want, save. Then collect them:
+
+```bash
+python -m tgcollect --case kyiv-2026-10-07 --candidates cases/kyiv-2026-10-07/candidates_20261022T160000Z.csv
+```
+
+A person decides what is collected; the search only narrows the list.
+
+## Collect
 
 ```bash
 python -m tgcollect --case kyiv-2026-10-07 --links links.txt
@@ -44,6 +67,8 @@ python -m tgcollect --case kyiv-2026-10-07 --links links.txt --no-archive
 | `raw/<channel>_<message_id>.<ext>` | Original media, read-only |
 | `sources.csv` | One row per file (or per post without media): case, channel, message_id, post_url, post_time_utc, edit_time_utc, collected_utc, file_name, sha256, size_bytes, mime, duration_s, views, forwarded_from, post_text, archived_url, archive_status, tool_version, notes |
 | `custody_log.jsonl` | Every action with UTC time, result and tool version. Lines are only ever appended. |
+| `candidates_<time>.csv` | Search results for review: keep, channel, message_id, post_url, post_time_utc, media, views, is_forward, matched, text |
+| `search_log.jsonl` | Every search: channels, keywords, window, messages scanned and matches per channel. Append-only. |
 
 ## Limits
 
@@ -51,6 +76,7 @@ python -m tgcollect --case kyiv-2026-10-07 --links links.txt --no-archive
 - Telegram can rate-limit an account; the tool waits when asked to and pauses between posts.
 - The Wayback Machine sometimes refuses or delays saves; those rows get `archive_status` = `failed` or an earlier `existing` copy.
 - Posts can be edited before collection. The tool records the edit time but cannot recover earlier versions.
+- Search matches keywords in post text only. Posts without text, or with wording you did not list, are missed: add stems and local place names, and check a sample of the window by hand.
 - Read-only files: to delete a case folder, remove the read-only flag first.
 
 ## Ethics and security
@@ -62,7 +88,7 @@ python -m tgcollect --case kyiv-2026-10-07 --links links.txt --no-archive
 
 ## Roadmap
 
-- v0.2: search a list of channels by keywords and dates, review candidates by hand, then collect.
+- v0.2 (done): search a list of channels by keywords and dates, review candidates by hand, then collect.
 - v0.3: AI-assisted translation, tagging and draft notes, always reviewed by a person.
 
 Built with assistance from Claude.
