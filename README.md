@@ -89,6 +89,4 @@ python -m tgcollect --case kyiv-2026-10-07 --links links.txt --no-archive
 ## Roadmap
 
 - v0.2 (done): search a list of channels by keywords and dates, review candidates by hand, then collect.
-- v0.3: AI-assisted translation, tagging and draft notes, always reviewed by a person.
-
-Built with assistance from Claude.
+- v0.3: translation, tagging and draft notes, always reviewed by a person.

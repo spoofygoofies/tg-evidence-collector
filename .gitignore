@@ -10,4 +10,5 @@ __pycache__/
 .venv/
 .pytest_cache/
 # real target lists stay local
-links_kyiv.txt
+links_*.txt
+!links.example.txt
